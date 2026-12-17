@@ -41,7 +41,6 @@ data to another. They are based on old FORTRAN77 code that was taking too much
 effort to maintain and compile. RIP.
 """
 
-from itertools import chain as iter_chain
 import os
 import sys
 
@@ -171,10 +170,8 @@ def check_input(args):
         sys.stderr.write(__doc__)
         sys.exit(1)
 
-    # Read file handle to extract residue numbers
-    # Because sys.stdin is not seekable we store the
-    # lines again in an iterator.
-    buffer = iter([])
+    # Keep all lines for the second pass since pipes cannot be rewound.
+    buffer = []
     resid_list = []
 
     records = ('ATOM', 'HETATM', 'TER', 'ANISOU')
@@ -185,14 +182,14 @@ def check_input(args):
             if res_id != prev_res:
                 prev_res = res_id
                 resid_list.append(int(line[22:26]))
-        buffer = iter_chain(buffer, [line])
+        buffer.append(line)
 
     try:
         fh.close()  # in case we opened a file. Just to be clean.
     except AttributeError:
         pass
 
-    fh = buffer
+    fh = iter(buffer)
 
     residue_range = set()  # stores all the residues to write.
     for entry in option.split(','):
