@@ -278,6 +278,9 @@ def run(fhandle, h36=False):
             except TypeError:
                 charge = '  '
 
+            if charge in empty:
+                charge = '  '
+
             segid = chainid
 
             atom_line = _a.format(record, wserial, atname, altloc, resname,
