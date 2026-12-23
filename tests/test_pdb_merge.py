@@ -65,8 +65,21 @@ class TestTool(unittest.TestCase):
 
         # Validate results
         self.assertEqual(self.retcode, 0)  # ensure the program exited OK.
-        self.assertEqual(len(self.stdout), 408)  # no lines deleted
+        self.assertEqual(len(self.stdout), 409)  # no lines deleted, END added
         self.assertEqual(len(self.stderr), 0)  # no errors
+
+    def test_single_end(self):
+        """$ pdb_merge data/ensemble_OK.pdb data/ensemble_OK.pdb"""
+
+        fpath = os.path.join(data_dir, 'ensemble_OK.pdb')
+        sys.argv = ['', fpath, fpath]
+
+        self.exec_module()
+
+        self.assertEqual(self.retcode, 0)
+        ends = [ln for ln in self.stdout if ln[:6].strip() == 'END']
+        self.assertEqual(ends, ['END'])
+        self.assertEqual(self.stdout[-1], 'END')
 
     def test_file_not_found(self):
         """$ pdb_merge not_existing.pdb"""
