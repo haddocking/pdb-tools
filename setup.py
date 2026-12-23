@@ -30,7 +30,7 @@ bin_py = [
 
 setup(
     name="pdb-tools",  # Required
-    version="2.6.0",  # Required
+    version="2.7.1",  # Required
     description="A swiss army knife for PDB files.",  # Optional
     long_description=long_description,  # Optional
     long_description_content_type="text/markdown",  # Optional (see note above)
@@ -44,7 +44,6 @@ setup(
         "Topic :: Scientific/Engineering",
         "Topic :: Scientific/Engineering :: Chemistry",
         "Topic :: Scientific/Engineering :: Bio-Informatics",
-        "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
         "Programming Language :: Python :: 3.12",
