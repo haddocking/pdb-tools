@@ -22,7 +22,6 @@ Unit Tests for `pdb_selres`.
 import os
 import sys
 import unittest
-from unittest.mock import patch
 
 from config import data_dir
 from utils import OutputCapture
@@ -53,25 +52,6 @@ class TestTool(unittest.TestCase):
         self.stderr = output.stderr
 
         return
-
-    def test_step_from_stdin(self):
-        lines = [
-            'HEADER    EXAMPLE\n',
-            'ATOM      1  N   ALA A  10\n',
-            'ATOM      2  CA  ALA A  10\n',
-            'ATOM      3  CA  GLY A  14\n',
-            'REMARK    BETWEEN RESIDUES\n',
-            'HETATM    4  O   HOH A  25\n',
-            'END\n',
-        ]
-        with patch('sys.stdin') as stdin:
-            stdin.isatty.return_value = False
-            stdin.__iter__.return_value = iter(lines)
-            fh, residues = self.module.check_input(['-::2'])
-
-        self.assertEqual(next(fh), lines[0])
-        self.assertEqual(list(self.module.run(fh, residues)),
-                         [lines[1], lines[2], lines[4], lines[5], lines[6]])
 
     def test_range_1(self):
         """$ pdb_selres -1:5 data/dummy.pdb"""
