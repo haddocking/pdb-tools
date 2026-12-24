@@ -370,6 +370,7 @@ class TestTool(unittest.TestCase):
 
         self.assertEqual(len(self.stdout), 29)
         self.assertIn("A0NN2", self.stdout[26])
+        self.assertEqual(self.stdout[27][:27], "TER   A0NN3      ALA C6913 ")
 
 if __name__ == '__main__':
     from config import test_dir

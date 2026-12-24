@@ -516,6 +516,16 @@ class TestTool(unittest.TestCase):
             "ATOM      3  CA  ASN A   1      20.000  30.000   0.005  0.60  0.00           C  "
             )
 
+    def test_h36_maxocc(self):
+        """Test atom serials in hybrid36 format are accepted."""
+        sys.argv = ['', os.path.join(data_dir, 'dummy_altloc_h36.pdb')]
+        self.exec_module()
+        self.assertEqual(self.retcode, 0)
+        self.assertEqual(len(self.stdout), 3)
+        self.assertEqual(
+            self.stdout[1],
+            "ATOM  A0000  CA  MET A   1       0.814   0.227  -7.319  0.60  0.00           C  ")
+
     def test_vu7_maxocc(self):
         """Test vu7.pdb properly selects highest altloc."""
         sys.argv = ['', os.path.join(data_dir, 'vu7.pdb')]
