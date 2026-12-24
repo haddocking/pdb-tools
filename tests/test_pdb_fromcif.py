@@ -201,6 +201,26 @@ class TestTool(unittest.TestCase):
         self.assertEqual(len(self.stdout), 3928)
         self.assertEqual(len(self.stderr), 0)
 
+    def test_unknown_charge(self):
+        """Tests that an unknown charge ('?') is written as blank"""
+
+        def _cif_lines():
+            yield "loop_\n"
+            for field in [
+                "group_PDB", "id", "type_symbol", "label_atom_id",
+                "label_alt_id", "label_comp_id", "label_asym_id",
+                "label_entity_id", "label_seq_id", "pdbx_PDB_ins_code",
+                "Cartn_x", "Cartn_y", "Cartn_z", "occupancy",
+                "B_iso_or_equiv", "pdbx_formal_charge", "auth_asym_id",
+                "pdbx_PDB_model_num",
+            ]:
+                yield "_atom_site.{}\n".format(field)
+            yield "ATOM 1 N N . THR A 1 1 ? 17.047 14.099 3.625 1.00 13.79 ? A 1\n"
+
+        atom_line = list(self.module.run(_cif_lines()))[0]
+
+        self.assertEqual(atom_line[78:80], "  ")
+
 
 if __name__ == "__main__":
     from config import test_dir
