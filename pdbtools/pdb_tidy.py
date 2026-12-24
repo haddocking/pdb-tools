@@ -294,6 +294,8 @@ def run(fhandle, strict=False, h36=False):
             nserial = hy36decode(5, prev_line[6:11])
 
         serial = nserial + 1
+        if h36 and serial > 99999:
+            serial = hy36encode(5, serial)
         rname = prev_line[17:20]
         chain = prev_line[21]
         resid = prev_line[22:26]
@@ -302,7 +304,7 @@ def run(fhandle, strict=False, h36=False):
         return fmt_TER.format(serial, rname, chain, resid, icode)
 
     # TER     606      LEU A  75
-    fmt_TER = "TER  {:>6d}      {:3s} {:1s}{:>4s}{:1s}" + " " * 53 + "\n"
+    fmt_TER = "TER   {:>5}      {:3s} {:1s}{:>4s}{:1s}" + " " * 53 + "\n"
 
     records = ('ATOM', 'HETATM')
     ignored = ('TER', 'END', 'CONECT', 'MASTER', 'ENDMDL')
