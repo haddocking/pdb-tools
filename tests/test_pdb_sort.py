@@ -203,6 +203,25 @@ class TestTool(unittest.TestCase):
 
         self.assertEqual(altlocs, expected)
 
+    def test_hybrid36_serials(self):
+        """$ pdb_sort data/dummy_sort_h36.pdb"""
+
+        fpath = os.path.join(data_dir, 'dummy_sort_h36.pdb')
+        sys.argv = ['', fpath]
+
+        # Execute the script
+        self.exec_module()
+
+        # Validate results
+        self.assertEqual(self.retcode, 0)  # ensure the program exited OK.
+        self.assertEqual(len(self.stderr), 0)  # no errors
+
+        atoms = [l[6:11] for l in self.stdout if l.startswith('ATOM')]
+        self.assertEqual(atoms, ['99999', 'A0000', 'A0001', 'ZZZZZ', 'a0000'])
+
+        conects = [l[6:11] for l in self.stdout if l.startswith('CONECT')]
+        self.assertEqual(conects, ['99999', 'A0001'])
+
     def test_file_not_found(self):
         """$ pdb_sort not_existing.pdb"""
 
