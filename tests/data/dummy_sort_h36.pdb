@@ -1,0 +1,8 @@
+ATOM  a0000  CG  MET A   1       0.000   0.000   0.000  1.00  0.00           C  
+ATOM  A0001  CB  MET A   1       1.000   1.000   1.000  1.00  0.00           C  
+ATOM  99999  N   MET A   1       2.000   2.000   2.000  1.00  0.00           N  
+ATOM  ZZZZZ  C   MET A   1       3.000   3.000   3.000  1.00  0.00           C  
+ATOM  A0000  CA  MET A   1       4.000   4.000   4.000  1.00  0.00           C  
+CONECTA0001A0000                                                                
+CONECT99999A0000                                                                
+END                                                                             

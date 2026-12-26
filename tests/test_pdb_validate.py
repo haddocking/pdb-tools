@@ -91,6 +91,33 @@ class TestTool(unittest.TestCase):
         self.assertEqual(self.stdout,
                          ["It *seems* everything is OK."])
 
+    def test_valid_hybrid36_serials(self):
+        """$ pdb_validate data/dummy_sort_h36.pdb"""
+
+        fpath = os.path.join(data_dir, 'dummy_sort_h36.pdb')
+        sys.argv = ['', fpath]
+
+        # Execute the script
+        self.exec_module()
+
+        # Validate results
+        self.assertEqual(self.retcode, 0)  # ensure the program exited OK.
+        self.assertEqual(len(self.stderr), 0)
+        self.assertEqual(self.stdout,
+                         ["It *seems* everything is OK."])
+
+    def test_invalid_serials(self):
+        """pdb_validate rejects malformed atom serials"""
+
+        line = ('ATOM  {}  N   MET A   1       0.000   0.000   0.000'
+                '  1.00  0.00           N  ')
+        for serial in ('A00a0', 'a00A0', '1A000', ' A000', '12   ', '     '):
+            with OutputCapture() as output:
+                retcode = self.module.run([line.format(serial)])
+
+            self.assertEqual(retcode, 1)
+            self.assertIn('Offending field (Atm. Num.)', output.stdout[0])
+
     def test_file_not_found(self):
         """$ pdb_validate not_existing.pdb"""
 

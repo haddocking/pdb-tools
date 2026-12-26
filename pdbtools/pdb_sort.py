@@ -14,6 +14,15 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+#
+# === HYBRID 36 FUNCTIONS TAKEN FROM CCTBX ===
+# Copyright (c) 2006-2026, The Regents of the University of California,
+# through Lawrence Berkeley National Laboratory. All rights reserved.
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided the above copyright notice and
+# this paragraph are included. Full license text available at
+# [https://github.com/cctbx/cctbx_project/blob/releases/2023.1/LICENSE.txt].
+#
 
 """
 Sorts the ATOM/HETATM/ANISOU/CONECT records in a PDB file.
@@ -57,6 +66,59 @@ import sys
 
 __author__ = ["Joao Rodrigues", "Joao M.C. Teixeira"]
 __email__ = ["j.p.g.l.m.rodrigues@gmail.com", "joaomcteixeira@gmail.com"]
+
+
+digits_upper = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+digits_lower = digits_upper.lower()
+digits_upper_values = dict([pair for pair in zip(digits_upper, range(36))])
+digits_lower_values = dict([pair for pair in zip(digits_lower, range(36))])
+
+
+# Copied from CCTBX
+def decode_pure(digits_values, s):
+    "decodes the string s using the digit, value associations for each character"
+    result = 0
+    n = len(digits_values)
+    for c in s:
+        result *= n
+        result += digits_values[c]
+    return result
+
+
+# Copied from CCTBX
+def hy36decode(width, s):
+    "decodes base-10/upper-case base-36/lower-case base-36 hybrid"
+    if (len(s) == width):
+        f = s[0]
+        if (f == "-" or f == " " or f.isdigit()):
+            try:
+                return int(s)
+            except ValueError:
+                pass
+            if (s == " " * width):
+                return 0
+        elif (f in digits_upper_values):
+            try:
+                return decode_pure(
+                    digits_values=digits_upper_values, s=s) - 10 * 36**(width - 1) + 10**width
+            except KeyError:
+                pass
+        elif (f in digits_lower_values):
+            try:
+                return decode_pure(
+                    digits_values=digits_lower_values, s=s) + 16 * 36**(width - 1) + 10**width
+            except KeyError:
+                pass
+    raise ValueError("invalid number literal.")
+
+
+def read_serial(line):
+    """Returns the atom serial as an integer, decoding hybrid36 if necessary.
+    """
+    try:
+        return int(line[6:11])
+    except ValueError:
+        return hy36decode(5, line[6:11])
 
 
 def check_input(args):
@@ -144,7 +206,7 @@ def run(fhandle, sorting_keys):
     # Sort keys
     chain_key = lambda x: x[21]  # chain id
     resid_key = lambda x: (int(x[22:26]), x[26])  # resid, icode
-    atoms_key = lambda x: int(x[6:11])  # atom serial
+    atoms_key = read_serial  # atom serial, decimal or hybrid36
     altloc_key = lambda x: x[16]
     icode_key = lambda x: x[26]
 

@@ -89,8 +89,10 @@ def run(fhandle):
         1 if error was found. 0 if no errors were found.
     """
     has_error = False
+    # Atom serials are right-aligned integers or, above 99999, hybrid36 numbers.
+    _serial = r'( *\d+|[A-Z][A-Z0-9]{4}|[a-z][a-z0-9]{4})$'
     _fmt_check = (
-        ('Atm. Num.', (slice(6, 11), re.compile(r'[\d\s]+'))),
+        ('Atm. Num.', (slice(6, 11), re.compile(_serial))),
         ('Alt. Loc.', (slice(11, 12), re.compile(r'\s'))),
         ('Atm. Nam.', (slice(12, 16), re.compile(r'\s*[A-Z0-9]+\s*'))),
         ('Spacer #1', (slice(16, 17), re.compile(r'[A-Z0-9 ]{1}'))),
