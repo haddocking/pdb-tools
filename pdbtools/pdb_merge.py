@@ -18,8 +18,9 @@
 """
 Merges several PDB files into one.
 
-The contents are not sorted and no lines are deleted (e.g. END, TER
-statements) so we recommend piping the results through `pdb_tidy.py`.
+The contents are not sorted and only END statements are removed: a single
+END is added at the end of the output. Other lines (e.g. TER statements) are
+kept, so we recommend piping the results through `pdb_tidy.py`.
 
 Usage:
     python pdb_merge.py <pdb file> <pdb file>
@@ -70,6 +71,9 @@ def run(flist):
     """
     Iterate over a list of files and yields each line sequentially.
 
+    END lines of the input files are skipped and a single END line is
+    yielded at the end.
+
     Parameters
     ----------
     flist : list of file-like objects
@@ -83,8 +87,12 @@ def run(flist):
 
     for fhandle in flist:
         for line in fhandle:
+            if line[:6].strip() == 'END':
+                continue
             yield line
         fhandle.close()
+
+    yield 'END\n'
 
 
 concatenate_files = run

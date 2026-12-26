@@ -434,8 +434,9 @@ Example:
 <details>
 <summary><b>pdb_merge</b><p>Merges several PDB files into one.</p></summary>
 <span style="font-family: monospace; white-space: pre;">
-The contents are not sorted and no lines are deleted (e.g. END, TER
-statements) so we recommend piping the results through `pdb_tidy.py`.
+The contents are not sorted and only END statements are removed: a single
+END is added at the end of the output. Other lines (e.g. TER statements) are
+kept, so we recommend piping the results through `pdb_tidy.py`.
 
 Usage:
     python pdb_merge.py &lt;pdb file&gt; &lt;pdb file&gt;
